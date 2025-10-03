@@ -1,0 +1,153 @@
+
+<!DOCTYPE html>
+<html lang="fr">
+  <head>
+    <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <title>JàngLab</title>
+    <meta name="description" content="JàngLab - Pratiquer ce que vous apprenez" />
+    <meta name="author" content="JàngLab" />
+
+    <!-- Open Graph / Facebook -->
+    <meta property="og:title" content="JàngLab" />
+    <meta property="og:description" content="Pratiquer ce que vous apprenez" />
+    <meta property="og:type" content="website" />
+  <meta property="og:image" content="/lovable-uploads/janglab-logo.png" />
+
+    <!-- Twitter -->
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:site" content="@kayjang" />
+  <meta name="twitter:image" content="/lovable-uploads/janglab-logo.png" />
+
+    <!-- PWA Meta Tags -->
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+    <!--
+      The following `meta[name=theme-color]` tags set the browser UI color on
+      supported browsers (Chrome, Edge, most mobile browsers). Firefox and some
+      other browsers do not honor this meta tag; that's expected and harmless.
+      We keep both light/dark variants using media queries for better UX where supported.
+    -->
+    <meta name="theme-color" content="#24d0d9" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#1a1a1a" media="(prefers-color-scheme: dark)" />
+    <meta name="apple-mobile-web-app-title" content="KayJang" />
+    <meta name="application-name" content="KayJang" />
+    <meta name="msapplication-TileColor" content="#24d0d9" />
+    <meta name="msapplication-starturl" content="/" />
+    <meta name="mobile-web-app-capable" content="yes" />
+
+  <!-- Apple Touch Icon (single canonical size kept) -->
+  <link rel="apple-touch-icon" sizes="180x180" href="/lovable-uploads/janglab-logo.png">
+
+    <!-- Icônes et ressources -->
+  <link rel="icon" href="/lovable-uploads/janglab-logo.png" type="image/png">
+  <link rel="shortcut icon" href="/lovable-uploads/janglab-logo.png" type="image/png">
+    <link rel="manifest" href="/manifest.json" crossorigin="use-credentials">
+    
+    <!-- Apple PWA Splash Screens -->
+  <link rel="apple-touch-startup-image" href="/lovable-uploads/janglab-logo.png" media="(device-width: 375px) and (device-height: 667px) and (-webkit-device-pixel-ratio: 2)">
+  <link rel="apple-touch-startup-image" href="/lovable-uploads/janglab-logo.png" media="(device-width: 414px) and (device-height: 896px) and (-webkit-device-pixel-ratio: 3)">
+  <link rel="apple-touch-startup-image" href="/lovable-uploads/janglab-logo.png" media="(device-width: 390px) and (device-height: 844px) and (-webkit-device-pixel-ratio: 3)">
+  </head>
+
+  <body>
+    <div id="root"></div>
+    <script>
+      // One-time Service Worker unregister + caches clear to recover from stale/blank SW
+      (function(){
+        try {
+          if ('serviceWorker' in navigator && !sessionStorage.getItem('sw-unregistered')) {
+            // Unregister all service workers controlling this origin
+            navigator.serviceWorker.getRegistrations().then(function(regs){
+              regs.forEach(function(r){
+                try { r.unregister(); } catch(e) { console.warn('SW unregister failed', e); }
+              });
+            }).catch(function(){/* ignore */});
+
+            // Clear caches (best-effort)
+            if (window.caches && typeof window.caches.keys === 'function') {
+              caches.keys().then(function(keys){
+                return Promise.all(keys.map(function(k){ return caches.delete(k); }));
+              }).catch(function(){/* ignore */});
+            }
+
+            // Mark we've performed the cleanup so user isn't repeatedly reloaded
+            sessionStorage.setItem('sw-unregistered', '1');
+
+            // Reload to fetch fresh non-cached assets
+            try { window.location.reload(true); } catch(e){ window.location.reload(); }
+          }
+        } catch (e) {
+          console.warn('SW cleanup script failed', e);
+        }
+      })();
+    </script>
+    <script src="https://cdn.gpteng.co/gptengineer.js" type="module"></script>
+    <script type="module" src="/src/main.tsx"></script>
+    <script>
+      // Variable globale pour stocker l'événement d'installation
+      let deferredInstallPrompt = null;
+      
+      // Gestion améliorée du service worker (désactivée pour debug Netlify)
+      /*
+      if ('serviceWorker' in navigator) {
+        window.addEventListener('load', () => {
+          navigator.serviceWorker.register('/serviceWorker.js', { scope: '/' })
+            .then(reg => {
+              console.log('Service worker registered successfully');
+              reg.update().catch(console.warn);
+            })
+            .catch(console.error);
+        });
+      }
+      */
+      
+      // Capture de l'événement d'installation avant que React ne charge
+      window.addEventListener('beforeinstallprompt', (e) => {
+        console.log('beforeinstallprompt event captured globally');
+        e.preventDefault();
+        deferredInstallPrompt = e;
+        window.deferredInstallPrompt = e;
+        
+        // Notifier l'application que l'installation est possible
+        window.dispatchEvent(new CustomEvent('pwa-installable', { detail: e }));
+        
+        // Stocker dans sessionStorage pour persistance
+        sessionStorage.setItem('pwa-installable', 'true');
+      });
+      
+      // Écouter l'événement d'installation réussie
+      window.addEventListener('appinstalled', () => {
+        console.log('PWA was installed successfully');
+        deferredInstallPrompt = null;
+        window.deferredInstallPrompt = null;
+        sessionStorage.setItem('pwa-installed', 'true');
+        localStorage.setItem('pwa-installed', 'true');
+      });
+      
+      // Détecter si l'app est en mode standalone
+      function checkStandaloneMode() {
+        const isStandalone = window.matchMedia('(display-mode: standalone)').matches;
+        const isNavigatorStandalone = window.navigator.standalone === true;
+        
+        if (isStandalone || isNavigatorStandalone) {
+          console.log('App running in standalone mode');
+          sessionStorage.setItem('pwa-installed', 'true');
+          localStorage.setItem('pwa-installed', 'true');
+        }
+      }
+      
+      // Vérifier le mode standalone au chargement et lors des changements
+      checkStandaloneMode();
+      window.matchMedia('(display-mode: standalone)').addEventListener('change', checkStandaloneMode);
+      
+      // Fonction pour forcer la vérification de l'installabilité
+      window.addEventListener('check-installability', () => {
+        console.log('Checking installability...');
+        if (deferredInstallPrompt) {
+          window.dispatchEvent(new CustomEvent('pwa-installable', { detail: deferredInstallPrompt }));
+        }
+      });
+    </script>
+  </body>
+</html>

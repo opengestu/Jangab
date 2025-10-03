@@ -1,0 +1,5 @@
+
+project_id = "lduexqdbtrvxodwxwuis"
+
+[functions.generate-resources]
+verify_jwt = false

@@ -1,0 +1,43 @@
+/* Home page animations */
+.animate-fadein {
+  animation: fadeIn 1s ease-in-out;
+}
+
+.animate-ken-burns {
+  animation: kenBurns 20s ease-in-out infinite;
+}
+
+.card-raise {
+  transition: all 0.3s ease;
+}
+
+.card-raise:hover {
+  transform: translateY(-5px);
+  box-shadow: 0 10px 25px rgba(0, 0, 0, 0.15);
+}
+
+@keyframes fadeIn {
+  from {
+    opacity: 0;
+    transform: translateY(20px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes kenBurns {
+  0%, 100% {
+    transform: scale(1) translateX(0) translateY(0);
+  }
+  25% {
+    transform: scale(1.1) translateX(-10px) translateY(-5px);
+  }
+  50% {
+    transform: scale(1.05) translateX(5px) translateY(-10px);
+  }
+  75% {
+    transform: scale(1.08) translateX(-5px) translateY(5px);
+  }
+}

@@ -1,0 +1,11 @@
+{
+	"folders": [
+		{
+			"name": "generate-simule",
+			"path": "../../generate-simule"
+		}
+	],
+	"settings": {
+		"liveServer.settings.port": 5501
+	}
+}
